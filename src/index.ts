@@ -12,6 +12,9 @@ import {
   ProxyAPI,
   RpaAPI,
   UtilsAPI,
+  GroupAPI,
+  LocalDbAPI,
+  PhoneAPI,
 } from "./api/index.js";
 import type { ApiResponse } from "./types/index.js";
 
@@ -37,6 +40,12 @@ export class BitBrowser {
   public readonly rpa: RpaAPI;
   /** 工具类API */
   public readonly utils: UtilsAPI;
+  /** 浏览器分组API */
+  public readonly group: GroupAPI;
+  /** 本地库数据（操作日志）API */
+  public readonly localDb: LocalDbAPI;
+  /** 云手机API */
+  public readonly phone: PhoneAPI;
 
   /**
    * 初始化比特浏览器客户端
@@ -60,6 +69,9 @@ export class BitBrowser {
     this.proxy = new ProxyAPI(this.client);
     this.rpa = new RpaAPI(this.client);
     this.utils = new UtilsAPI(this.client);
+    this.group = new GroupAPI(this.client);
+    this.localDb = new LocalDbAPI(this.client);
+    this.phone = new PhoneAPI(this.client);
   }
 
   /**
@@ -89,26 +101,8 @@ export class BitBrowser {
   }
 }
 
-// 导出所有类型定义
-export type {
-  // 通用类型
-  ApiResponse,
-  Cookie,
-  // 指纹类型
-  BrowserFingerPrint,
-  // 浏览器类型
-  CreateBrowserOptions,
-  OpenBrowserOptions,
-  OpenBrowserResult,
-  ListBrowserOptions,
-  ListBrowserResult,
-  WindowBoundsOptions,
-  BrowserDetail,
-  BrowserTag,
-  // 代理类型
-  CheckProxyOptions,
-  CheckProxyResult,
-} from "./types/index.js";
+// 导出所有类型定义与 zod schema
+export * from "./types/index.js";
 
 // 导出所有API类（供高级用法）
 export {
@@ -119,4 +113,7 @@ export {
   ProxyAPI,
   RpaAPI,
   UtilsAPI,
+  GroupAPI,
+  LocalDbAPI,
+  PhoneAPI,
 } from "./api/index.js";

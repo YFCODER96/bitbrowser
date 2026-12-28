@@ -30,13 +30,4 @@ export class UtilsAPI extends BaseAPI {
       .then((res) => res.data);
   }
 
-  /**
-   * 读取文本类文件内容（json, txt等）
-   * @param filepath 本地文件的绝对路径
-   */
-  async readFile(filepath: string): Promise<ApiResponse> {
-    return this.client
-      .post<ApiResponse>("/utils/readfile", { filepath })
-      .then((res) => res.data);
-  }
 }

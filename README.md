@@ -28,7 +28,9 @@ BitBrowser SDK 是一个基于 TypeScript/JavaScript 的比特浏览器自动化
 - 🌍 代理配置和检测
 - 🍪 Cookie 管理（获取、设置、清除）
 - 📊 窗口布局和排列
-- 🏷️ 窗口分组管理
+- 🗂️ 浏览器分组管理（列表、添加、修改、删除、详情）
+- 🧾 本地库数据接口（自定义操作日志的增删改查）
+- 📱 云手机环境接口（环境管理、开关机、应用管理、ADB、分组等）
 - 💾 缓存管理
 
 ### 安装
@@ -49,6 +51,8 @@ yarn add bitbrowser
 pnpm add bitbrowser
 ```
 
+> 本包为纯 ESM 模块（`"type": "module"`），请使用 `import` 引入，不再支持 CommonJS `require`。
+
 ### 快速开始
 
 #### 基础使用
@@ -64,7 +68,7 @@ const isHealthy = await bitbrowser.health();
 console.log("连接状态:", isHealthy ? "正常" : "失败");
 
 // 创建浏览器窗口
-const createResult = await bitbrowser.browser.create({
+const createResult = await bitbrowser.browser.add({
   name: "My Browser",
   proxyMethod: 2,
   proxyType: "socks5",
@@ -96,15 +100,61 @@ if (createResult.success) {
 
 #### 窗口管理
 
-| 方法                  | 说明             |
-| --------------------- | ---------------- |
-| `create(options)`     | 创建浏览器窗口   |
-| `open(options)`       | 打开浏览器窗口   |
-| `close(id)`           | 关闭浏览器窗口   |
-| `delete(id)`          | 删除浏览器窗口   |
-| `deleteMultiple(ids)` | 批量删除窗口     |
-| `getDetail(id)`       | 获取窗口详情     |
-| `list(options)`       | 分页获取窗口列表 |
+| 方法                  | 说明                                               |
+| --------------------- | -------------------------------------------------- |
+| `add(options)`        | 创建浏览器窗口（`/browser/add`）                  |
+| `modify(id, options)` | 修改单个窗口与指纹字段（`/browser/modify`）       |
+| `open(options)`       | 打开浏览器窗口                                     |
+| `close(id)`           | 关闭浏览器窗口                                     |
+| `closeV2(id)`         | 直接关闭浏览器窗口（不逐个关闭 tab）               |
+| `delete(id)`          | 删除浏览器窗口                                     |
+| `deleteMultiple(ids)` | 批量删除窗口                                       |
+| `getDetail(id)`       | 获取窗口详情                                       |
+| `list(options)`       | 分页获取窗口列表（支持 `ownedByMe`、`opened`）    |
+
+#### 分组管理
+
+| 方法                         | 说明         |
+| ---------------------------- | ------------ |
+| `group.list(options)`       | 查询分组列表 |
+| `group.add(options)`        | 添加分组     |
+| `group.edit(options)`       | 修改分组     |
+| `group.delete(id)`          | 删除分组     |
+| `group.detail(id)`          | 获取分组详情 |
+
+#### 本地库数据管理（操作日志）
+
+| 方法                     | 说明                       |
+| ------------------------ | -------------------------- |
+| `localDb.list(options)` | 分页查询日志               |
+| `localDb.add(options)`  | 添加日志                   |
+| `localDb.update(options)` | 更新日志                 |
+| `localDb.delete(ids)`   | 删除日志（支持单个 ID 或 ID 数组） |
+| `localDb.detail(id)`    | 获取日志详情               |
+| `localDb.clear()`       | 清空所有本地日志（不可恢复） |
+
+#### 云手机管理
+
+| 方法                                              | 说明                                  |
+| ------------------------------------------------- | ------------------------------------- |
+| `phone.addProfile(options)`                      | 创建云手机环境                        |
+| `phone.updateProfile(options)`                   | 修改云手机环境                        |
+| `phone.recoverProfile(id)`                       | 一键新机（异步）                      |
+| `phone.list(options)` / `detail(id)` / `delete(ids)` | 查询列表 / 详情 / 批量删除        |
+| `phone.open(id)` / `suspend(id)` / `shutdown(id)` | 打开 / 挂起 / 关机                  |
+| `phone.restart(id)` / `running(id)`             | 重启 / 查询是否已开机                 |
+| `phone.switchRoot(id, enable)`                   | 开启/关闭 Root 权限                   |
+| `phone.uploadFile(path, ids)` / `clearUploadCache(path)` | 上传文件 / 清理上传缓存      |
+| `phone.clearAppData(id, packageName)`            | 清空 APP 数据                         |
+| `phone.installApp(id, appId)`                    | 安装应用                              |
+| `phone.uninstallApp(id, packageName)`            | 卸载应用                              |
+| `phone.launchApp(id, packageName)` / `closeApp(id, packageName)` | 打开 / 关闭应用         |
+| `phone.getInstalledAppList(id)`                  | 获取已安装应用列表                    |
+| `phone.getAdb(id)` / `enableAdb(ids)` / `disableAdb(ids)` | 获取 ADB 信息 / 开启 / 关闭 ADB |
+| `phone.listGroups(options)` / `addGroup(options)` / `editGroup(options)` / `deleteGroup(id)` | 云手机分组管理 |
+| `phone.batchUpdateRemark(options)` / `batchUpdateGroup(options)` / `batchUpdateProxy(options)` | 批量修改备注 / 分组 / 代理 |
+
+> 云手机接口并发限制为每秒 1 次请求；开机、关机、一键新机等接口为异步接口。
 
 #### 指纹管理
 
@@ -156,7 +206,7 @@ async function main() {
 
   try {
     // 1. 创建窗口
-    const createResult = await bitbrowser.browser.create({
+    const createResult = await bitbrowser.browser.add({
       name: "Test Browser",
       proxyMethod: 2,
       proxyType: "socks5",
@@ -236,7 +286,7 @@ async function batchOperations() {
   // 创建 5 个浏览器窗口
   const browserIds = [];
   for (let i = 0; i < 5; i++) {
-    const result = await bitbrowser.browser.create({
+    const result = await bitbrowser.browser.add({
       name: `Browser ${i + 1}`,
       proxyMethod: 2,
       proxyType: "noproxy",
@@ -276,6 +326,71 @@ async function batchOperations() {
 batchOperations();
 ```
 
+#### 分组与本地库数据示例
+
+```typescript
+import { BitBrowser } from "bitbrowser";
+
+async function groupAndLocalDbExample() {
+  const bitbrowser = new BitBrowser();
+
+  // 添加分组
+  const groupResult = await bitbrowser.group.add({
+    groupName: "API 分组",
+    sortNum: 1,
+  });
+  const groupId = groupResult.data?.id;
+
+  // 查询分组列表
+  const groups = await bitbrowser.group.list({ page: 0, pageSize: 10 });
+
+  // 写入本地库日志
+  await bitbrowser.localDb.add({
+    log_key: "task-001",
+    log_name: "任务执行记录",
+    log_type: "Browser",
+    log_value: "success",
+    log_desc: "窗口创建成功",
+  });
+
+  // 分页查询日志
+  const logs = await bitbrowser.localDb.list({
+    page: 0,
+    page_size: 10,
+    search_key: "log_key",
+    search_value: "task-001",
+    order_by: "desc",
+  });
+
+  console.log("分组ID:", groupId, "分组数:", groups.data?.totalNum);
+  console.log("日志数:", logs.data?.total);
+}
+```
+
+#### 云手机示例
+
+```typescript
+import { BitBrowser } from "bitbrowser";
+
+async function cloudPhoneExample() {
+  const bitbrowser = new BitBrowser();
+
+  // 查询云手机环境列表
+  const list = await bitbrowser.phone.list({ page: 0, pageSize: 10 });
+  const phoneId = list.data?.list[0]?.id;
+  if (!phoneId) return;
+
+  // 打开云手机（异步，可用 running 查询开机状态）
+  await bitbrowser.phone.open(phoneId);
+  const running = await bitbrowser.phone.running(phoneId);
+  console.log("是否已开机:", running.data);
+
+  // 获取已安装应用列表
+  const apps = await bitbrowser.phone.getInstalledAppList(phoneId);
+  console.log("已安装应用:", apps.data);
+}
+```
+
 #### 代理检测示例
 
 ```typescript
@@ -308,7 +423,7 @@ checkProxyExample();
 
 ### 类型定义
 
-SDK 导出了所有的 TypeScript 类型，可以直接使用：
+所有类型声明均基于 [zod](https://zod.dev) schema 定义并通过 `z.infer` 推导，同时导出了对应的 schema（如 `createBrowserOptionsSchema`、`browserFingerPrintSchema`），可用于运行时校验：
 
 ```typescript
 import {
@@ -320,7 +435,22 @@ import {
   type CheckProxyOptions,
   type CheckProxyResult,
   type Cookie,
+  type BrowserGroup,
+  type ExtraLog,
+  type CreatePhoneOptions,
+  type UpdateProxyOptions,
 } from "bitbrowser";
+
+// zod schema 同样可以直接导入用于运行时校验
+import {
+  createBrowserOptionsSchema,
+  browserFingerPrintSchema,
+  cookieSchema,
+} from "bitbrowser";
+
+const options = createBrowserOptionsSchema.parse({
+  browserFingerPrint: { ostype: "PC", os: "Win32" },
+});
 ```
 
 ### 配置对象详解
@@ -407,6 +537,27 @@ await bitbrowser.browser.updatePartial([browserId], {
 
 ### 更新日志
 
+#### 2.0.0 (2026-12-28)
+
+- **破坏性变更**：移除 CommonJS 支持，仅输出 ESM 模块（`dist/index.js`），要求使用 `import` 导入
+- 所有类型声明改为使用 zod schema 定义并通过 `z.infer` 推导，同时导出对应 schema 供运行时校验
+- 简化 tsdown 配置为单一 ESM 构建，移除 `tsconfig.cjs.json` / `tsconfig.esm.json`
+- `package.json` 新增 `"type": "module"`，移除 `exports.require` 条件
+- 移除旧版兼容逻辑：删除 `browser.create()`（统一使用 `browser.add()`），创建参数不再包含 `id`
+- 移除已弃用的 `utils.readFile()` 接口，`isSynOpen` 收窄为 `0 | 1`
+- 根据 BitBrowser Global 7.2.1 实测结果修正：列表结果使用 `totalNum`，`localDb.delete()` 改为传 `ids` 数组，`browser.add()` 返回类型精简为实际字段
+
+#### 1.1.0 (2026-12-28)
+
+- 创建窗口默认改用官方推荐的新接口 `/browser/add`，原 `/browser/update` 已弃用；`create()` 传入 `id` 时兼容调用 `/browser/modify`
+- 新增 `browser.add()`、`browser.modify()`、`browser.closeV2()` 方法
+- 新增浏览器分组 API：`bitbrowser.group`（`/group/*`）
+- 新增本地库数据 API：`bitbrowser.localDb`（`/extralog/*`）
+- 新增云手机 API：`bitbrowser.phone`（`/phone/*`，覆盖环境、开关机、应用、ADB、分组、批量修改等全部接口）
+- 窗口列表查询参数新增 `ownedByMe`、`opened`
+- 补充 `platformVersion`、`batchRandom`、`batchUpdateFingerPrint` 等指纹字段，新增 `UpdateProxyOptions` 等类型导出
+- 标注 `utils.readFile()` 接口即将弃用
+
 #### 1.0.0 (2026-01-19)
 
 - 🎉 首个版本发布
@@ -443,7 +594,9 @@ BitBrowser SDK is a TypeScript/JavaScript automation control library for BitBrow
 - 🌍 Proxy configuration and detection
 - 🍪 Cookie management (get, set, clear)
 - 📊 Window layout and arrangement
-- 🏷️ Window grouping management
+- 🗂️ Browser group management (list, add, edit, delete, detail)
+- 🧾 Local database API (custom operation logs CRUD)
+- 📱 Cloud phone API (profiles, power control, apps, ADB, groups, batch updates)
 - 💾 Cache management
 
 ### Installation
@@ -451,6 +604,8 @@ BitBrowser SDK is a TypeScript/JavaScript automation control library for BitBrow
 ```bash
 npm install bitbrowser
 ```
+
+> This package is ESM-only (`"type": "module"`). Use `import` instead of CommonJS `require`.
 
 ### Quick Start
 
@@ -463,7 +618,7 @@ const bitbrowser = new BitBrowser("http://127.0.0.1:54345");
 const isHealthy = await bitbrowser.health();
 
 // Create browser window
-const result = await bitbrowser.browser.create({
+const result = await bitbrowser.browser.add({
   name: "My Browser",
   browserFingerPrint: {
     coreVersion: "130",
@@ -482,6 +637,8 @@ const openResult = await bitbrowser.browser.open({
 ### Documentation
 
 For more examples and detailed API documentation, visit [BitBrowser Official Documentation](https://doc2.bitbrowser.cn/jiekou/liu-lan-qi-jie-kou.html).
+
+Type declarations are defined with zod schemas and inferred via `z.infer`; the schemas are also exported for runtime validation.
 
 ### License
 

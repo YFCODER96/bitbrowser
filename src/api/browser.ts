@@ -6,6 +6,7 @@ import type {
   ApiResponse,
   CreateBrowserOptions,
   CreateBrowserResult,
+  UpdateProxyOptions,
   OpenBrowserOptions,
   OpenBrowserResult,
   ListBrowserOptions,
@@ -17,14 +18,29 @@ import { BaseAPI } from "./base.js";
 
 export class BrowserAPI extends BaseAPI {
   /**
-   * 创建浏览器窗口
+   * 创建浏览器窗口（POST /browser/add）
    * @param options 创建参数
    */
-  async create(
+  async add(
     options: CreateBrowserOptions,
   ): Promise<ApiResponse<CreateBrowserResult>> {
     return this.client
-      .post<ApiResponse<CreateBrowserResult>>("/browser/update", options)
+      .post<ApiResponse<CreateBrowserResult>>("/browser/add", options)
+      .then((res) => res.data);
+  }
+
+  /**
+   * 修改单个窗口与指纹指定字段值
+   * 只传需要更新的字段即可，具体参数与 /browser/add 接口一致
+   * @param id 窗口ID
+   * @param options 要修改的字段
+   */
+  async modify(
+    id: string,
+    options: Partial<CreateBrowserOptions>,
+  ): Promise<ApiResponse> {
+    return this.client
+      .post<ApiResponse>("/browser/modify", { ...options, id })
       .then((res) => res.data);
   }
 
@@ -64,6 +80,16 @@ export class BrowserAPI extends BaseAPI {
   async close(id: string): Promise<ApiResponse> {
     return this.client
       .post<ApiResponse>("/browser/close", { id })
+      .then((res) => res.data);
+  }
+
+  /**
+   * 关闭浏览器窗口V2，直接关闭窗口（不逐个关闭 tab）
+   * @param id 浏览器窗口ID
+   */
+  async closeV2(id: string): Promise<ApiResponse> {
+    return this.client
+      .post<ApiResponse>("/browser/close/v2", { id })
       .then((res) => res.data);
   }
 
@@ -162,20 +188,7 @@ export class BrowserAPI extends BaseAPI {
    */
   async updateProxy(
     ids: string[],
-    proxyConfig: {
-      ipCheckService?: string;
-      proxyMethod: number;
-      proxyType: string;
-      host: string;
-      port: number;
-      proxyUserName?: string;
-      proxyPassword?: string;
-      refreshProxyUrl?: string;
-      dynamicIpUrl?: string;
-      dynamicIpChannel?: string;
-      isDynamicIpChangeIp?: boolean;
-      isIpv6?: boolean;
-    },
+    proxyConfig: UpdateProxyOptions,
   ): Promise<ApiResponse> {
     return this.client
       .post<ApiResponse>("/browser/proxy/update", {

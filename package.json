@@ -1,20 +1,16 @@
 {
   "name": "bitbrowser",
-  "version": "1.0.2",
+  "version": "2.0.0",
   "description": "比特浏览器 SDK - 用于控制和管理比特浏览器窗口的 TypeScript/JavaScript SDK",
-  "main": "./dist/cjs/index.js",
-  "module": "./dist/esm/index.js",
-  "types": "./dist/cjs/index.d.ts",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "require": {
-        "types": "./dist/cjs/index.d.ts",
-        "default": "./dist/cjs/index.js"
-      },
-      "import": {
-        "types": "./dist/esm/index.d.ts",
-        "default": "./dist/esm/index.js"
-      }
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -24,9 +20,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "npm run build:cjs && npm run build:esm",
-    "build:cjs": "tsc -p tsconfig.cjs.json && echo {\"type\":\"commonjs\"} > dist/cjs/package.json",
-    "build:esm": "tsc -p tsconfig.esm.json && echo {\"type\":\"module\"} > dist/esm/package.json",
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
     "clean": "rimraf dist",
     "prepare": "npm run build",
     "prepublishOnly": "npm run clean && npm run build"
@@ -43,11 +38,13 @@
   "author": "yfcoder",
   "license": "MIT",
   "dependencies": {
-    "axios": "^1.6.0"
+    "axios": "^1.6.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^20.10.5",
     "rimraf": "^6.1.2",
+    "tsdown": "^0.23.13",
     "typescript": "^5.3.3"
   },
   "repository": {

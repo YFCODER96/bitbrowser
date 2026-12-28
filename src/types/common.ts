@@ -1,24 +1,35 @@
 /**
- * 通用类型定义
+ * 通用类型定义（zod schema）
  */
 
+import { z } from "zod";
+
 /** API响应基础结构 */
-export interface ApiResponse<T = any> {
-  success: boolean;
+export const apiResponseSchema = z.object({
+  success: z.boolean(),
+  data: z.unknown().optional(),
+  msg: z.string().optional(),
+});
+
+export type ApiResponse<T = any> = Omit<
+  z.infer<typeof apiResponseSchema>,
+  "data"
+> & {
   data?: T;
-  msg?: string;
-}
+};
 
 /** Cookie对象 */
-export interface Cookie {
-  name: string;
-  value: string;
-  domain: string;
-  path?: string;
-  expires?: number;
-  httpOnly?: boolean;
-  secure?: boolean;
-  session?: boolean;
-  sameSite?: "Strict" | "Lax" | "None";
-  sameParty?: boolean;
-}
+export const cookieSchema = z.object({
+  name: z.string(),
+  value: z.string(),
+  domain: z.string(),
+  path: z.string().optional(),
+  expires: z.number().optional(),
+  httpOnly: z.boolean().optional(),
+  secure: z.boolean().optional(),
+  session: z.boolean().optional(),
+  sameSite: z.enum(["Strict", "Lax", "None"]).optional(),
+  sameParty: z.boolean().optional(),
+});
+
+export type Cookie = z.infer<typeof cookieSchema>;
